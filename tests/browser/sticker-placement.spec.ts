@@ -37,10 +37,13 @@ test('previews and tilted stickers stay clear of the glass across layouts', asyn
   await expect(preview).toBeVisible();
   const screen = (await page.locator('.crt-screen').boundingBox())!;
   await page.mouse.click(screen.x - 1, 400);
+  await expect(preview).toHaveCSS('top', '400px');
   await checkClearance(page);
   await page.keyboard.press('ArrowRight');
+  await expect.poll(async () => (await preview.boundingBox())!.x).toBeGreaterThan(screen.x + screen.width);
   await checkClearance(page);
   await page.mouse.click(800, 420);
+  await expect(preview).toHaveCSS('top', '420px');
   await checkClearance(page);
   const position = (await preview.boundingBox())!;
   await page.getByRole('button', { name: 'Stick it here' }).click();
@@ -51,4 +54,23 @@ test('previews and tilted stickers stay clear of the glass across layouts', asyn
     await page.setViewportSize({ width, height });
     await checkClearance(page);
   }
+});
+
+test.describe('touch placement', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('tapping the glass moves the preview outside it, even after rotation', async ({ page }) => {
+    await page.route('**/api/stickers', route => route.fulfill({ json: { stickers: [], mine: null } }));
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Leave your hello' }).tap();
+    await page.getByPlaceholder('Your name').fill('Robin');
+    await page.getByText('Choose a spot').tap();
+    const preview = page.locator('.floating');
+    await expect(preview).toBeVisible();
+    await page.touchscreen.tap(195, 422);
+    await expect(preview).toHaveCSS('left', '195px');
+    await checkClearance(page);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await checkClearance(page);
+  });
 });
