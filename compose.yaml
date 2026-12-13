@@ -1,6 +1,7 @@
 version: "3.7"
 services:
   web:
+    init: true
     build:
       context: .
       dockerfile: Dockerfile
@@ -8,6 +9,8 @@ services:
         PUBLIC_DISPLAY_NAME: ${PUBLIC_DISPLAY_NAME:-YOUR NAME}
     expose:
       - "80"
+    volumes:
+      - stickers:/app/data
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:80/health"]
@@ -15,3 +18,5 @@ services:
       timeout: 3s
       start_period: 5s
       retries: 3
+volumes:
+  stickers: {}

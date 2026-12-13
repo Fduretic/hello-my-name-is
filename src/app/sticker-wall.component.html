@@ -1,0 +1,85 @@
+<div class="wall-actions">
+  @if (!mine()) {
+    <button #launcher class="invitation" (click)="edit()" title="Make your own Hello, my name is sticker">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 3h16q1 0 1 1v9l-8 8H4q-1 0-1-1V4q0-1 1-1Z M13 21v-7q0-1 1-1h7 M7 9h6 M10 6v6"/>
+      </svg>
+      Leave your hello
+    </button>
+  }
+  @if (stickers().length) {
+    <button #toggle class="toggle" [attr.aria-pressed]="visible()" (click)="visible.set(!visible())">
+      {{ visible() ? 'Hide' : 'Show' }} stickers
+    </button>
+  }
+</div>
+<span role="status" class="sr-only">{{ status() }}</span>
+
+@if (visible()) {
+  <section class="wall" aria-label="Visitor stickers">
+    @for (sticker of placed(); track sticker.id) {
+      <visitor-sticker [design]="sticker" [fontsReady]="fontsReady()" class="placed"
+        [style.width.px]="stickerSize()" [style.left.vw]="sticker.x * 100" [style.top.svh]="sticker.y * 100"
+        [style.--tilt]="sticker.tilt + 'deg'" [class.mine]="sticker.id === mine()" />
+    }
+  </section>
+}
+
+<dialog #designer class="designer" aria-labelledby="designer-heading">
+  <form (submit)="place($event)">
+    <div class="dialog-heading">
+      <h2 id="designer-heading">Your turn, stranger.</h2>
+      <button type="button" class="close" aria-label="Close" (click)="designer.close()">×</button>
+    </div>
+    <div class="proof">
+      <visitor-sticker [design]="design()" [fontsReady]="fontsReady()" />
+    </div>
+    <label class="field">Name or alias
+      <input #nameInput autofocus type="text" required maxlength="24" autocomplete="off" placeholder="Your name"
+        [value]="design().name" (input)="update({name: nameInput.value})" />
+    </label>
+    <fieldset>
+      <legend>Sticker color</legend>
+      <div class="swatches">
+        @for (ink of inks; track ink[0]; let i = $index) {
+          <input type="radio" name="ink" [attr.aria-label]="ink[0]" [title]="ink[0]"
+            [style.background-color]="ink[1]" [checked]="design().color === i" (change)="update({color:i})" />
+        }
+      </div>
+    </fieldset>
+    <label class="field">Lettering
+      <select #typeface (change)="update({font:+typeface.value})">
+        @for (font of fonts; track font.family; let i = $index) {
+          <option [value]="i" [selected]="design().font === i">{{ font.family }}</option>
+        }
+      </select>
+    </label>
+    @if (online()) {
+      <p>One public sticker per browser. Once it’s up, it stays.</p>
+      <button class="primary" [disabled]="!design().name.trim()">Choose a spot <span aria-hidden="true">→</span></button>
+    } @else {
+      <p role="alert">The sticker wall is offline.</p>
+      <button type="button" class="primary" (click)="refresh()">Reconnect</button>
+    }
+  </form>
+</dialog>
+
+<dialog #placement class="placement" aria-label="Place your sticker"
+  (keydown)="key($event)" (cancel)="$event.preventDefault(); !saving() && cancel()">
+  @if (placing()) {
+    <div class="surface" #surface tabindex="0" role="application" aria-label="Move your sticker using arrow keys and press Enter to stick it"
+      (pointerdown)="move($event)" (pointermove)="move($event)">
+      <visitor-sticker class="placed floating" [design]="design()" [fontsReady]="fontsReady()"
+        [style.width.px]="stickerSize()" [style.left.vw]="position().x * 100" [style.top.svh]="position().y * 100" />
+    </div>
+    <div class="placement-bar" [class.above]="position().y > .65">
+      @if (error()) { <p role="alert">{{ error() }}</p> }
+      @else { <p>Tap, drag or use the arrow keys to place your sticker around the TV screen.</p> }
+      <div>
+        <button [disabled]="saving()" (click)="cancel()">Cancel</button>
+        <button [disabled]="saving()" (click)="edit()">Edit</button>
+        <button [disabled]="saving() || !stickerSize()" class="primary" (click)="stick()">{{ saving() ? 'Sticking…' : 'Stick it here' }}</button>
+      </div>
+    </div>
+  }
+</dialog>

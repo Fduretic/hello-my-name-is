@@ -12,3 +12,4 @@ playwright-report/
 references/
 artifacts/
 .cache/
+data/

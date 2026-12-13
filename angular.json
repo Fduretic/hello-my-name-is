@@ -30,6 +30,7 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": { "proxyConfig": "scripts/proxy.mjs" },
           "configurations": {
             "development": { "buildTarget": "hello:build:development" },
             "production": { "buildTarget": "hello:build:production" }

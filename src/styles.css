@@ -19,13 +19,15 @@ button:focus-visible, a:focus-visible { outline: 2px solid #efb9a8; outline-offs
 .masthead, .page-footer { display: flex; justify-content: space-between; align-items: center; }
 .wordmark { color: #ddddd3; text-decoration: none; font-size: 11px; font-weight: bold; letter-spacing: 1.9px; display: flex; gap: 12px; align-items: center; }
 .brand-symbol { color: #e4553e; font: 30px/1 Arial, sans-serif; }
-.edition { text-align: right; color: #92948a; font-size: 9px; line-height: 1.7; letter-spacing: 1.3px; }
-.edition span { display: block; color: #676b61; }
+.masthead { position: relative; }
+.wordmark, .power-button, .page-footer { position: relative; z-index: 4; }
+.page-footer { pointer-events: none; }
 main { display: grid; place-items: center; min-height: 0; }
 app-crt-screen { display: block; width: min(1050px, 100%, calc((100svh - 170px) * 1.42)); }
 .filter-definitions { position: absolute; pointer-events: none; }
 .television { padding: 15px 16px 0; border-radius: 37px 37px 27px 27px; background: linear-gradient(145deg, #34352f, #20211e 37%, #171916 85%, #272923); border: 1px solid #42433b; box-shadow: 0 2px 1px #56564c66 inset, 0 -3px 2px #0b0c0b inset, 0 27px 65px #000b, 0 5px 12px #000b; }
 .screen-surround { padding: 13px; border-radius: 29px; background: #10120f; box-shadow: 0 2px 5px #000 inset, 0 1px 1px #75766855; }
+.crt-screen { z-index: 4; } /* Keep the glass above stickers during layout changes. */
 .crt-screen { position: relative; aspect-ratio: 1.6; overflow: hidden; isolation: isolate; container-type: inline-size; border-radius: 7% / 10%; background: radial-gradient(ellipse at 49% 48%, #a5ac88 0%, #8b9576 43%, #57664b 85%); box-shadow: 0 0 6px 3px #000; }
 .signal { position: absolute; inset: 0; display: grid; place-items: center; filter: url('#screen-curve'); transition: opacity 450ms, transform 450ms; animation: warm-up 1.2s ease-out; }
 .channel { position: absolute; top: 6.5%; left: 6%; right: 6%; display: flex; justify-content: space-between; font-size: 1.9cqw; color: #dbe5b7; letter-spacing: .13em; text-shadow: 0 0 5px #cfeda780, 1px 0 #da796455, -1px 0 #59bbb966; }
@@ -60,8 +62,6 @@ app-name-tag { display: block; width: 73%; transform: rotate(-4deg); filter: dro
 .standby-message { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; font-size: 1.4cqw; letter-spacing: .25em; color: #a0a68c; transition: opacity 300ms; }
 .standby-message.visible { opacity: 1; }
 .page-footer { color: #85897d; font-size: 8px; letter-spacing: 1.4px; }
-.live-note { display: flex; align-items: center; gap: 8px; }
-.live-note i { width: 4px; height: 4px; background: #8c987d; border-radius: 50%; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .boot-message { position: fixed; inset: 0; display: grid; place-items: center; font: 14px 'Courier New', monospace; }
 @keyframes warm-up { from { opacity: 0; } to { opacity: 1; } }
@@ -69,7 +69,6 @@ app-name-tag { display: block; width: 73%; transform: rotate(-4deg); filter: dro
   .page { padding: 25px 17px 23px; gap: 16px; }
   .wordmark { font-size: 9px; letter-spacing: 1.2px; gap: 7px; }
   .brand-symbol { font-size: 25px; }
-  .edition { font-size: 7px; letter-spacing: .5px; }
   .television { padding: 8px 8px 0; border-radius: 22px 22px 17px 17px; }
   .screen-surround { padding: 6px; border-radius: 17px; }
   .tv-console { height: 57px; padding: 0 9px; gap: 17px; }
@@ -80,7 +79,6 @@ app-name-tag { display: block; width: 73%; transform: rotate(-4deg); filter: dro
   .power-status { font-size: 6px; letter-spacing: .8px; gap: 5px; }
   .power-button { width: 44px; height: 44px; }
   .page-footer { font-size: 7px; line-height: 1.8; letter-spacing: .7px; gap: 20px; }
-  .live-note { text-align: right; max-width: 90px; }
 }
 @media (max-height: 520px) {
   .page { padding: 12px 24px; gap: 8px; }

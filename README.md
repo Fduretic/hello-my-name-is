@@ -6,13 +6,19 @@ The name cycles through ten fonts in order, starting with UnifrakturCook and loo
 
 ## Local development
 
-Use Node 22.22.0 (Node 20.19+ also works) and npm. Run `npm ci`, copy `.env.example` to `.env`, optionally set `PUBLIC_DISPLAY_NAME`, and run `npm start`. Open `http://localhost:4200`. Production output: `npm run build` → `dist/hello/browser`.
+Use Node 22.22.0 or Node 24 and npm. Run `npm ci`, copy `.env.example` to `.env`, optionally set `PUBLIC_DISPLAY_NAME`, and run `npm start`. Open `http://localhost:4200`. Angular starts a local sticker API through its development proxy. The development wall lives in `.cache/visitor-wall/stickers.sqlite`.
+
+## Visitor stickers
+
+Choose **Leave your hello**, enter a public name or alias, select a color and lettering, then choose a spot. Tap, drag or use the arrow keys to position the sticker. **Stick it here** publishes it with a permanent random tilt. The wall uses relative coordinates and refreshes every 30 seconds in visible tabs.
+
+The API assigns a random first-party browser cookie and stores its hash with the sticker. A unique database constraint limits each cookie to one sticker. Clearing cookies or switching browsers creates a new identity. Visitors sharing a network can each participate.
 
 `PUBLIC_DISPLAY_NAME` is **public build-time text**, not a secret. Missing or blank values render `YOUR NAME`. Values are normalized to NFC, trimmed, and limited to 120 Unicode characters without control characters. Unicode names and punctuation are supported. Restart the development server or rebuild the production image after changes. The generated module uses JSON serialization and Angular text interpolation; markup is never interpreted as HTML. Other environment variables are not bundled.
 
 ## Deployment with VPS Admin
 
-One static service, `web`, serves HTTP on `0.0.0.0:80`. No backend, database, persistent storage, migrations, workers or schedules. No published host ports, external volumes or custom networks. VPS Admin supplies subdomain routing and HTTPS; URL path prefixes are unsupported. Nginx supplies the readiness route `/health`, `wget` is included in its image, and security headers apply to the frontend. HTTPS/HSTS policy belongs to the external TLS proxy.
+The single `web` service runs Node and serves the Angular build, `/api/stickers` and `/health` on port 80. Compose mounts the named `stickers` volume at `/app/data` for SQLite. Preserve this volume when redeploying. VPS Admin supplies subdomain routing and HTTPS.
 
 1. Supply the optional public key **`PUBLIC_DISPLAY_NAME`** in the build environment used by VPS Admin's Compose invocation. Leave it unset for `YOUR NAME`.
 2. Build using `docker compose -f compose.yaml build --pull`.
@@ -22,7 +28,7 @@ One static service, `web`, serves HTTP on `0.0.0.0:80`. No backend, database, pe
 
 `PUBLIC_DISPLAY_NAME` is explicitly mapped under `build.args`; it is not a runtime environment variable. The supplied manifest `environment: []` is preserved because no runtime variables are required and no schema for additional VPS Admin variable descriptors was provided. If VPS Admin requires catalog entries for build arguments, its actual descriptor schema is needed to register this key there; the Compose wiring is complete. No undocumented manifest properties were added.
 
-The Docker build pins base-image versions and digests and uses a dependency lockfile. Runtime is a small Nginx static server with two workers, compatible with the stated 768 MB / 2 CPU / 256 PID limits; the Angular build may need more build-machine memory. No deployment, repository creation or push is performed by this project.
+The Docker build pins the Node image by digest and uses a dependency lockfile. The runtime uses Node’s built-in SQLite module. The Angular build may need more memory than the 768 MB runtime limit.
 
 ## Checks
 

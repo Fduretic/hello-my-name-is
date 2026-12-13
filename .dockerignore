@@ -11,6 +11,7 @@ dist
 references
 artifacts
 .cache
+data
 test-results
 playwright-report
 src/app/display-name.generated.ts
